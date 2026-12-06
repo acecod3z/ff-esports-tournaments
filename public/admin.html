@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Command Center — BOOYAH ARENA FF Esports</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/admin" class="brand">
+        <div class="brand-mark">FF</div>
+        <div>
+          <span>ADMIN COMMAND</span>
+          <span class="brand-sub">TOURNAMENTS • UPI VERIFICATION • ROOMS</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a href="/" class="btn btn-secondary btn-sm">← Player Site</a>
+        <button class="btn btn-danger btn-sm" id="logoutBtn" style="display:none;">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:28px; padding-bottom:60px;">
+    <!-- Login View -->
+    <section id="loginSection" style="max-width:440px; margin:60px auto;">
+      <div class="pass-panel">
+        <div class="hero-eyebrow" style="margin-bottom:10px;">🛡️ Organizer Access</div>
+        <h1 class="section-title" style="font-size:1.7rem; margin-bottom:6px;">Admin Portal Login</h1>
+        <p style="color:var(--text-secondary); font-size:0.88rem; margin:0 0 18px;">
+          Sign in to verify UPI UTR payments, create tournaments, release custom Room ID/Passwords, and manage prize payouts.
+        </p>
+        <form id="adminLoginForm" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="field">
+            <label>Admin Password</label>
+            <input type="password" class="input" id="adminPasswordInput" placeholder="Enter admin password" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Unlock Admin Dashboard →</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboardSection" style="display:none;">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="payments">💳 UPI Payment Queue <span id="pendingBadge" class="badge badge-fast" style="margin-left:6px;">0</span></button>
+        <button class="admin-tab" data-tab="tournaments">🎮 Tournaments &amp; Room IDs</button>
+        <button class="admin-tab" data-tab="payouts">💸 Winner Payouts <span id="payoutBadge" class="badge badge-gold" style="margin-left:6px;">0</span></button>
+        <button class="admin-tab" data-tab="settings">⚙️ UPI &amp; Site Settings</button>
+      </div>
+
+      <!-- Tab 1: UPI Payment Verification -->
+      <div id="tab-payments" class="tab-pane">
+        <div class="filters-bar">
+          <div class="filter-pills" id="payStatusPills">
+            <button class="pill-btn active" data-pstatus="All">All</button>
+            <button class="pill-btn" data-pstatus="Pending">Pending</button>
+            <button class="pill-btn" data-pstatus="Verified">Verified</button>
+            <button class="pill-btn" data-pstatus="Rejected">Rejected</button>
+          </div>
+          <div class="filter-controls">
+            <select class="select" id="payTournamentFilter">
+              <option value="All">All Tournaments</option>
+            </select>
+            <input type="text" class="input" id="paySearchInput" placeholder="Search UTR, Reg ID, IGN, UID..." />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pass / Slot</th>
+                <th>Tournament</th>
+                <th>Team &amp; Roster</th>
+                <th>UPI / UTR</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="paymentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: Tournaments & Rooms -->
+      <div id="tab-tournaments" class="tab-pane" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <div>
+            <h2 class="section-title" style="font-size:1.5rem;">Manage Tournaments &amp; Custom Rooms</h2>
+            <p class="section-sub">Create cups, release Room ID/Passwords to verified squads, and publish final standings.</p>
+          </div>
+          <button class="btn btn-primary" id="newTournamentBtn">+ Create Tournament</button>
+        </div>
+        <div class="cards-grid" id="adminTournamentsGrid"></div>
+      </div>
+
+      <!-- Tab 3: Winner Payouts -->
+      <div id="tab-payouts" class="tab-pane" style="display:none;">
+        <div style="margin-bottom:16px;">
+          <h2 class="section-title" style="font-size:1.5rem;">Winner UPI Prize Payouts</h2>
+          <p class="section-sub">Pay winners directly via UPI QR/App and record outgoing UTR references.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Payout ID</th>
+                <th>Tournament &amp; Rank</th>
+                <th>Winner Team</th>
+                <th>Winner UPI ID</th>
+                <th>Amount</th>
+                <th>Status / Ref</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="payoutsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: Settings -->
+      <div id="tab-settings" class="tab-pane" style="display:none;">
+        <div class="hero-grid" style="grid-template-columns:1.2fr 0.8fr;">
+          <form id="settingsForm" class="info-card" style="display:flex; flex-direction:column; gap:14px;">
+            <h2 class="section-title" style="font-size:1.4rem;">UPI &amp; Platform Configuration</h2>
+            <div class="form-grid">
+              <div class="field">
+                <label>Platform / Brand Name</label>
+                <input type="text" class="input" name="siteName" required />
+              </div>
+              <div class="field">
+                <label>Receiving UPI ID *</label>
+                <input type="text" class="input mono" name="upiId" id="settingsUpiInput" placeholder="e.g. yourname@okaxis" required />
+              </div>
+              <div class="field">
+                <label>UPI Payee / Merchant Name</label>
+                <input type="text" class="input" name="upiMerchantName" id="settingsMerchantInput" required />
+              </div>
+              <div class="field">
+                <label>Support WhatsApp</label>
+                <input type="text" class="input mono" name="supportWhatsapp" />
+              </div>
+              <div class="field" style="grid-column:1/-1;">
+                <label>Discord Invite URL</label>
+                <input type="url" class="input" name="discordUrl" />
+              </div>
+              <div class="field" style="grid-column:1/-1;">
+                <label>Top Announcement Ticker Banner</label>
+                <textarea class="textarea" name="announcement" rows="2"></textarea>
+              </div>
+              <div class="field" style="grid-column:1/-1;">
+                <label>Change Admin Password (leave blank to keep current)</label>
+                <input type="password" class="input" name="newAdminPassword" placeholder="Min 6 characters" minlength="6" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Settings ✓</button>
+          </form>
+
+          <div class="info-card" style="text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;">
+            <h3 style="margin:0;">Live Player UPI QR Preview</h3>
+            <p style="color:var(--text-secondary); font-size:0.84rem; margin:0;">
+              Sample QR generated for ₹100 entry to your configured UPI ID:
+            </p>
+            <div class="qr-frame" id="settingsQrPreview"></div>
+            <div class="mono" style="font-size:0.85rem; color:var(--cyan);" id="settingsQrLabel"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Generic Admin Modal -->
+  <div class="modal-backdrop" id="adminModalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="adminModalTitle">Modal</h3>
+        <button class="close-btn" id="closeAdminModal">&times;</button>
+      </div>
+      <div class="modal-body" id="adminModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/qr.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>
