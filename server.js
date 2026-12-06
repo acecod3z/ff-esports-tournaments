@@ -767,6 +767,18 @@ async function handleRequest(req, res) {
       if (body.upiMerchantName !== undefined) db.settings.upiMerchantName = String(body.upiMerchantName).trim();
       if (body.supportWhatsapp !== undefined) db.settings.supportWhatsapp = String(body.supportWhatsapp).trim();
       if (body.discordUrl !== undefined) db.settings.discordUrl = String(body.discordUrl).trim();
+      if (body.whatsappGroupUrl !== undefined) {
+        const groupUrl = String(body.whatsappGroupUrl).trim();
+        if (groupUrl) {
+          try {
+            const parsed = new URL(groupUrl);
+            if (parsed.protocol !== 'https:' || parsed.hostname !== 'chat.whatsapp.com') throw new Error('invalid URL');
+          } catch {
+            return sendError(res, 400, 'Please enter a valid WhatsApp group invite URL.');
+          }
+        }
+        db.settings.whatsappGroupUrl = groupUrl;
+      }
       if (body.announcement !== undefined) db.settings.announcement = String(body.announcement).trim();
 
       if (body.newAdminPassword) {

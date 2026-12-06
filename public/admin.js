@@ -713,6 +713,9 @@
     form.upiMerchantName.value = s.upiMerchantName || '';
     form.supportWhatsapp.value = s.supportWhatsapp || '';
     form.discordUrl.value = s.discordUrl || '';
+    form.whatsappGroupUrl.value = s.whatsappGroupUrl === undefined
+      ? 'https://chat.whatsapp.com/LYuuRUJbuatBNWXz4ojpJh'
+      : s.whatsappGroupUrl;
     form.announcement.value = s.announcement || '';
     form.newAdminPassword.value = '';
     updateSettingsQrPreview();
@@ -796,6 +799,7 @@
         upiMerchantName: fd.get('upiMerchantName'),
         supportWhatsapp: fd.get('supportWhatsapp'),
         discordUrl: fd.get('discordUrl'),
+        whatsappGroupUrl: fd.get('whatsappGroupUrl'),
         announcement: fd.get('announcement')
       };
       const np = String(fd.get('newAdminPassword') || '');

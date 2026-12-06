@@ -108,6 +108,17 @@
     const waEl = document.getElementById('footerWhatsapp');
     waEl.textContent = s.supportWhatsapp ? `Support: ${s.supportWhatsapp}` : '';
 
+    const waGroup = document.getElementById('footerWhatsappGroup');
+    const waGroupUrl = s.whatsappGroupUrl === undefined
+      ? 'https://chat.whatsapp.com/LYuuRUJbuatBNWXz4ojpJh'
+      : s.whatsappGroupUrl;
+    if (waGroupUrl) {
+      waGroup.href = waGroupUrl;
+      waGroup.style.display = 'inline';
+    } else {
+      waGroup.style.display = 'none';
+    }
+
     const disc = document.getElementById('footerDiscord');
     if (s.discordUrl && s.discordUrl !== '#') {
       disc.href = s.discordUrl;
