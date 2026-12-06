@@ -712,6 +712,8 @@
     form.upiId.value = 'arpitsharma2103-1@oksbi';
     form.upiMerchantName.value = s.upiMerchantName || '';
     form.supportWhatsapp.value = s.supportWhatsapp || '';
+    form.supportWhatsapp2.value = s.supportWhatsapp2 || '';
+    form.supportWhatsapp3.value = s.supportWhatsapp3 || '';
     form.discordUrl.value = s.discordUrl || '';
     form.whatsappGroupUrl.value = s.whatsappGroupUrl === undefined
       ? 'https://chat.whatsapp.com/LYuuRUJbuatBNWXz4ojpJh'
@@ -798,6 +800,8 @@
         upiId: fd.get('upiId'),
         upiMerchantName: fd.get('upiMerchantName'),
         supportWhatsapp: fd.get('supportWhatsapp'),
+        supportWhatsapp2: fd.get('supportWhatsapp2'),
+        supportWhatsapp3: fd.get('supportWhatsapp3'),
         discordUrl: fd.get('discordUrl'),
         whatsappGroupUrl: fd.get('whatsappGroupUrl'),
         announcement: fd.get('announcement')

@@ -106,7 +106,15 @@
     document.title = `${s.siteName || 'BOOYAH ARENA'} — Free Fire Tournaments`;
 
     const waEl = document.getElementById('footerWhatsapp');
-    waEl.textContent = s.supportWhatsapp ? `Support: ${s.supportWhatsapp}` : '';
+    const supportNumbers = [s.supportWhatsapp, s.supportWhatsapp2, s.supportWhatsapp3].filter(Boolean);
+    waEl.innerHTML = supportNumbers.map((number, index) => {
+      const digits = String(number).replace(/\D/g, '');
+      const waDigits = digits.length === 10 ? `91${digits}` : digits;
+      const label = `WhatsApp ${index + 1}: ${esc(number)}`;
+      return digits.length >= 10 && digits.length <= 15
+        ? `<a href="https://wa.me/${waDigits}" target="_blank" rel="noopener" style="color:var(--text-secondary);">${label}</a>`
+        : `<span>${label}</span>`;
+    }).join('<span aria-hidden="true">•</span>');
 
     const waGroup = document.getElementById('footerWhatsappGroup');
     const waGroupUrl = s.whatsappGroupUrl === undefined

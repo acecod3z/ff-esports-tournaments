@@ -765,7 +765,15 @@ async function handleRequest(req, res) {
         db.settings.upiId = upi;
       }
       if (body.upiMerchantName !== undefined) db.settings.upiMerchantName = String(body.upiMerchantName).trim();
-      if (body.supportWhatsapp !== undefined) db.settings.supportWhatsapp = String(body.supportWhatsapp).trim();
+      for (const key of ['supportWhatsapp', 'supportWhatsapp2', 'supportWhatsapp3']) {
+        if (body[key] === undefined) continue;
+        const number = String(body[key]).trim();
+        if (number && !/^\+?[\d\s().-]{8,20}$/.test(number)) {
+          const numberIndex = key === 'supportWhatsapp' ? '1' : key.slice(-1);
+          return sendError(res, 400, `Please enter a valid Support WhatsApp Number (${numberIndex}).`);
+        }
+        db.settings[key] = number;
+      }
       if (body.discordUrl !== undefined) db.settings.discordUrl = String(body.discordUrl).trim();
       if (body.whatsappGroupUrl !== undefined) {
         const groupUrl = String(body.whatsappGroupUrl).trim();

@@ -39,6 +39,8 @@ function createInitialData() {
       upiId: initialUpi,
       upiMerchantName: `${initialSite} Esports`,
       supportWhatsapp: '+91 98765 43210',
+      supportWhatsapp2: '',
+      supportWhatsapp3: '',
       whatsappGroupUrl: 'https://chat.whatsapp.com/LYuuRUJbuatBNWXz4ojpJh',
       discordUrl: '',
       announcement: '🔥 Daily Free Fire Custom Rooms — Pay via UPI & get your Room ID in My Pass!',
