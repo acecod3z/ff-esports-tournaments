@@ -397,19 +397,15 @@
     }
 
     if (step === 2) {
-      const s = state.settings || {};
-      const upiId = s.upiId || 'yourname@okaxis';
-      const merchant = s.upiMerchantName || 'Booyah Arena Esports';
-      const note = `${t.id} ${formData.captainUid}`;
-      const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(merchant)}&am=${encodeURIComponent(t.entryFee)}&cu=INR&tn=${encodeURIComponent(note)}`;
-      const qrSvg = typeof window.renderQrSvg === 'function' ? window.renderQrSvg(upiUri, 195) : '';
+      const upiId = 'arpitsharma2103-1@oksbi';
+      const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Arpit Sharma')}&am=${encodeURIComponent(t.entryFee)}&cu=INR`;
 
       body.innerHTML = `
         ${indicator}
         <div class="upi-pay-grid">
           <div style="text-align:center;">
-            <div class="qr-frame">${qrSvg}</div>
-            <small style="display:block; margin-top:8px; color:var(--text-secondary);">Scan with GPay / PhonePe / Paytm</small>
+            <div class="qr-frame"><img src="/upi-payment-qr.jpg" alt="UPI payment QR for Arpit Sharma" style="display:block;width:100%;max-width:210px;height:auto;" /></div>
+            <small style="display:block; margin-top:8px; color:var(--text-secondary);">Scan with any UPI app and enter ${formatInr(t.entryFee)}.</small>
           </div>
           <div style="display:flex; flex-direction:column; gap:10px;">
             <div>

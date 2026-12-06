@@ -29,7 +29,7 @@ function verifyPassword(password, stored) {
 
 function createInitialData() {
   const initialPassword = process.env.ADMIN_PASSWORD || 'admin123';
-  const initialUpi = process.env.ADMIN_UPI_ID || 'yourname@okaxis';
+  const initialUpi = process.env.ADMIN_UPI_ID || 'arpitsharma2103-1@oksbi';
   const initialSite = process.env.SITE_NAME || 'BOOYAH ARENA';
 
   return {

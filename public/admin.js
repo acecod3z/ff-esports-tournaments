@@ -709,7 +709,7 @@
     const form = document.getElementById('settingsForm');
     const s = state.settings;
     form.siteName.value = s.siteName || '';
-    form.upiId.value = s.upiId || '';
+    form.upiId.value = 'arpitsharma2103-1@oksbi';
     form.upiMerchantName.value = s.upiMerchantName || '';
     form.supportWhatsapp.value = s.supportWhatsapp || '';
     form.discordUrl.value = s.discordUrl || '';
@@ -719,11 +719,8 @@
   }
 
   function updateSettingsQrPreview() {
-    const upi = document.getElementById('settingsUpiInput').value.trim() || 'booyaharena@okaxis';
-    const merchant = document.getElementById('settingsMerchantInput').value.trim() || 'Booyah Arena Esports';
-    const uri = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(merchant)}&am=100&cu=INR&tn=TEST`;
-    document.getElementById('settingsQrPreview').innerHTML = typeof window.renderQrSvg === 'function' ? window.renderQrSvg(uri, 190) : '';
-    document.getElementById('settingsQrLabel').textContent = upi;
+    document.getElementById('settingsQrPreview').innerHTML = '<img src="/upi-payment-qr.jpg" alt="UPI payment QR for Arpit Sharma" style="display:block;width:100%;max-width:220px;height:auto;" />';
+    document.getElementById('settingsQrLabel').textContent = 'arpitsharma2103-1@oksbi';
   }
 
   function openModal(title, html) {
