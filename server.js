@@ -314,7 +314,7 @@ async function handleRequest(req, res) {
       if (!captainIgn || captainIgn.length < 2) return sendError(res, 400, 'Captain In-Game Name (IGN) is required.');
       if (!/^\d{6,15}$/.test(captainUid)) return sendError(res, 400, 'Free Fire UID must be 6 to 15 digits.');
       if (!/^\d{10}$/.test(whatsapp)) return sendError(res, 400, 'WhatsApp number must be 10 digits.');
-      if (!/^[\w.\-]+@[\w.\-]+$/.test(payoutUpi)) {
+      if (payoutUpi && !/^[\w.\-]+@[\w.\-]+$/.test(payoutUpi)) {
         return sendError(res, 400, 'Please enter a valid Payout UPI ID (e.g. name@okaxis) to receive winnings.');
       }
 
@@ -336,10 +336,10 @@ async function handleRequest(req, res) {
       const upiApp = String(body.upiApp || 'GPay').trim();
 
       if (!isFree) {
-        if (!/^[A-Z0-9]{8,22}$/.test(utrNumber)) {
+        if (utrNumber && !/^[A-Z0-9]{8,22}$/.test(utrNumber)) {
           return sendError(res, 400, 'Please enter a valid 8-22 character UPI UTR / Transaction Reference ID.');
         }
-        const dupUtr = db.registrations.find(
+        const dupUtr = utrNumber && db.registrations.find(
           (r) => r.utrNumber && r.utrNumber.toUpperCase() === utrNumber && r.paymentStatus !== 'Rejected'
         );
         if (dupUtr) {
@@ -411,7 +411,7 @@ async function handleRequest(req, res) {
       });
     }
 
-    // Public API: Resubmit rejected UTR
+    // Public API: Resubmit rejected payment proof
     const resubmitMatch = pathname.match(/^\/api\/registrations\/([^/]+)\/resubmit$/);
     if (method === 'POST' && resubmitMatch) {
       const regId = decodeURIComponent(resubmitMatch[1]);
@@ -420,16 +420,16 @@ async function handleRequest(req, res) {
       const reg = db.registrations.find((r) => r.id === regId);
       if (!reg) return sendError(res, 404, 'Registration not found.');
       if (reg.paymentStatus !== 'Rejected') {
-        return sendError(res, 400, 'Only rejected registrations can resubmit UTR.');
+        return sendError(res, 400, 'Only rejected registrations can resubmit payment proof.');
       }
       if (String(body.captainUid || '').trim() !== reg.captainUid) {
         return sendError(res, 403, 'Captain Free Fire UID verification failed.');
       }
       const utrNumber = String(body.utrNumber || '').trim().toUpperCase();
-      if (!/^[A-Z0-9]{8,22}$/.test(utrNumber)) {
+      if (utrNumber && !/^[A-Z0-9]{8,22}$/.test(utrNumber)) {
         return sendError(res, 400, 'Please enter a valid 8-22 character UPI UTR / Ref ID.');
       }
-      const dupUtr = db.registrations.find(
+      const dupUtr = utrNumber && db.registrations.find(
         (r) => r.id !== reg.id && r.utrNumber && r.utrNumber.toUpperCase() === utrNumber && r.paymentStatus !== 'Rejected'
       );
       if (dupUtr) {
@@ -706,7 +706,7 @@ async function handleRequest(req, res) {
       }
 
       reg.paymentStatus = status;
-      reg.rejectionReason = status === 'Rejected' ? String(body.reason || 'UTR could not be verified.').trim() : '';
+      reg.rejectionReason = status === 'Rejected' ? String(body.reason || 'Payment proof could not be verified.').trim() : '';
       reg.verifiedAt = status === 'Verified' ? new Date().toISOString() : '';
 
       writeDb(db);

@@ -352,8 +352,8 @@
               <input type="tel" class="input mono" name="whatsapp" value="${esc(formData?.whatsapp || '')}" placeholder="10-digit number" pattern="\\d{10}" required />
             </div>
             <div class="field">
-              <label>Your UPI ID (for winning prize) *</label>
-              <input type="text" class="input mono" name="payoutUpi" value="${esc(formData?.payoutUpi || '')}" placeholder="e.g. name@okaxis" pattern="[a-zA-Z0-9._\\-]+@[a-zA-Z0-9.\\-]+" title="Enter a valid UPI ID (e.g. name@okaxis)" required />
+              <label>Your UPI ID (for winning prize) (Optional)</label>
+              <input type="text" class="input mono" name="payoutUpi" value="${esc(formData?.payoutUpi || '')}" placeholder="e.g. name@okaxis" pattern="[a-zA-Z0-9._\\-]+@[a-zA-Z0-9.\\-]+" title="Enter a valid UPI ID (e.g. name@okaxis)" />
             </div>
             ${extraPlayersHtml}
           </div>
@@ -435,10 +435,6 @@
                 <option value="Other">Other</option>
               </select>
             </div>
-            <div class="field">
-              <label>12-Digit UTR / Transaction Ref No. *</label>
-              <input type="text" class="input mono" name="utrNumber" placeholder="e.g. 434219847102" minlength="8" maxlength="22" required />
-            </div>
           </div>
           <div class="field">
             <label>Payment Screenshot (Optional)</label>
@@ -486,7 +482,7 @@
         btn.textContent = 'Submitting...';
         await submitRegistration({
           upiApp: fd.get('upiApp'),
-          utrNumber: String(fd.get('utrNumber') || '').trim().toUpperCase()
+          utrNumber: ''
         });
         btn.disabled = false;
         btn.textContent = 'Submit & Book Slot ✓';
@@ -598,15 +594,15 @@
         } else if (p.paymentStatus === 'Pending') {
           roomSection = `
             <div class="room-box locked">
-              <small style="color:var(--amber);">⏳ Waiting for UPI verification (UTR: <strong class="mono">${esc(p.utrNumber)}</strong>).</small>
+              <small style="color:var(--amber);">⏳ Waiting for payment verification${p.utrNumber ? ` (UTR: <strong class="mono">${esc(p.utrNumber)}</strong>)` : ''}.</small>
             </div>
           `;
         } else {
           roomSection = `
             <div class="room-box locked" style="border-color:rgba(239,68,68,0.45);">
-              <small style="color:#fca5a5; display:block; margin-bottom:8px;">❌ Rejected: ${esc(p.rejectionReason || 'Invalid UTR')}</small>
+              <small style="color:#fca5a5; display:block; margin-bottom:8px;">❌ Rejected: ${esc(p.rejectionReason || 'Payment proof could not be verified')}</small>
               <form class="resubmit-form" data-reg="${esc(p.id)}" data-uid="${esc(p.captainUid)}" style="display:flex; gap:6px; flex-wrap:wrap;">
-                <input type="text" class="input mono" name="utr" placeholder="New 12-digit UTR" required style="flex:1; min-width:140px; padding:6px 10px; font-size:0.82rem;" />
+                <input type="file" class="input" name="proof" accept="image/png,image/jpeg,image/webp" style="flex:1; min-width:180px; padding:6px 10px; font-size:0.82rem;" />
                 <button type="submit" class="btn btn-primary btn-sm">Resubmit</button>
               </form>
             </div>
@@ -640,18 +636,31 @@
       out.querySelectorAll('.resubmit-form').forEach((form) => {
         form.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const utr = form.querySelector('input[name="utr"]').value.trim().toUpperCase();
+          const proofFile = form.querySelector('input[name="proof"]').files?.[0];
+          if (proofFile && proofFile.size > 2.5 * 1024 * 1024) {
+            showToast('Screenshot must be under 2.5 MB.', 'error');
+            return;
+          }
+          let screenshotDataUrl = '';
+          if (proofFile) {
+            screenshotDataUrl = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = () => reject(new Error('Could not read screenshot.'));
+              reader.readAsDataURL(proofFile);
+            });
+          }
           const rRes = await fetch(`/api/registrations/${encodeURIComponent(form.dataset.reg)}/resubmit`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ captainUid: form.dataset.uid, utrNumber: utr })
+            body: JSON.stringify({ captainUid: form.dataset.uid, screenshotDataUrl })
           });
           const rData = await rRes.json();
           if (!rData.ok) {
             showToast(rData.error || 'Failed to resubmit', 'error');
             return;
           }
-          showToast('New UTR submitted!', 'success');
+          showToast('Payment details resubmitted!', 'success');
           lookupPass(query);
         });
       });

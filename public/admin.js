@@ -194,7 +194,7 @@
           </td>
           <td>
             <div class="mono" style="font-weight:700; color:var(--gold);">${r.amount > 0 ? formatInr(r.amount) : 'FREE'} <span style="color:var(--text-secondary); font-weight:500;">(${esc(r.upiApp)})</span></div>
-            <div class="mono" style="font-size:0.82rem;">UTR: ${esc(r.utrNumber)}</div>
+            ${r.utrNumber ? `<div class="mono" style="font-size:0.82rem;">UTR: ${esc(r.utrNumber)}</div>` : '<div style="font-size:0.78rem;color:var(--text-muted);">No UTR provided</div>'}
             ${r.screenshotUrl ? `<button class="btn btn-secondary btn-sm" style="margin-top:4px; padding:3px 8px; font-size:0.72rem;" data-preview="${esc(r.screenshotUrl)}">🖼️ View Proof</button>` : ''}
           </td>
           <td>
@@ -254,12 +254,12 @@
       <form id="rejectForm" style="display:flex; flex-direction:column; gap:12px;">
         <div class="field">
           <label>Rejection Reason (shown to player so they can resubmit)</label>
-          <input type="text" class="input" name="reason" id="rejectReasonInput" value="UTR not found in bank statement" required />
+          <input type="text" class="input" name="reason" id="rejectReasonInput" value="Payment proof could not be verified" required />
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="pill-btn quick-reason">UTR not found in bank statement</button>
           <button type="button" class="pill-btn quick-reason">Partial / incorrect fee paid</button>
-          <button type="button" class="pill-btn quick-reason">Invalid screenshot / UTR mismatch</button>
+          <button type="button" class="pill-btn quick-reason">Payment screenshot is unclear or mismatched</button>
         </div>
         <button type="submit" class="btn btn-danger">Confirm Reject</button>
       </form>
