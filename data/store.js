@@ -38,6 +38,7 @@ function createInitialData() {
       tagline: 'Free Fire Esports Tournaments',
       upiId: initialUpi,
       upiMerchantName: `${initialSite} Esports`,
+      upiQrImageUrl: '',
       supportWhatsapp: '+91 98765 43210',
       supportWhatsapp2: '',
       supportWhatsapp3: '',

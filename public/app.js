@@ -416,14 +416,17 @@
     }
 
     if (step === 2) {
-      const upiId = 'arpitsharma2103-1@oksbi';
-      const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Arpit Sharma')}&am=${encodeURIComponent(t.entryFee)}&cu=INR`;
+      const s = state.settings || {};
+      const upiId = s.upiId || 'arpitsharma2103-1@oksbi';
+      const merchant = s.upiMerchantName || 'Arpit Sharma';
+      const qrImage = s.upiQrImageUrl || '/upi-payment-qr.jpg';
+      const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(merchant)}&am=${encodeURIComponent(t.entryFee)}&cu=INR`;
 
       body.innerHTML = `
         ${indicator}
         <div class="upi-pay-grid">
           <div style="text-align:center;">
-            <div class="qr-frame"><img src="/upi-payment-qr.jpg" alt="UPI payment QR for Arpit Sharma" style="display:block;width:100%;max-width:210px;height:auto;" /></div>
+            <div class="qr-frame"><img src="${esc(qrImage)}" alt="UPI payment QR" style="display:block;width:100%;max-width:210px;height:auto;" /></div>
             <small style="display:block; margin-top:8px; color:var(--text-secondary);">Scan with any UPI app and enter ${formatInr(t.entryFee)}.</small>
           </div>
           <div style="display:flex; flex-direction:column; gap:10px;">

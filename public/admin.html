@@ -137,7 +137,14 @@
               </div>
               <div class="field">
                 <label>Receiving UPI ID</label>
-                <input type="text" class="input mono" name="upiId" id="settingsUpiInput" value="arpitsharma2103-1@oksbi" readonly />
+                <input type="text" class="input mono" name="upiId" id="settingsUpiInput" placeholder="name@bank" required />
+                <small style="color:var(--text-muted);">Use the UPI ID that matches the payment QR below.</small>
+              </div>
+              <div class="field" style="grid-column:1/-1;">
+                <label>Change Payment QR Image</label>
+                <input type="file" class="input" id="settingsQrUpload" accept="image/png,image/jpeg,image/webp" />
+                <small style="color:var(--text-muted);">PNG, JPG, or WEBP, up to 2.5 MB.</small>
+                <button type="button" class="btn btn-secondary btn-sm" id="resetQrBtn" style="align-self:flex-start;">Use Original QR</button>
               </div>
               <div class="field">
                 <label>UPI Payee / Merchant Name</label>
@@ -178,7 +185,7 @@
           <div class="info-card" style="text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;">
             <h3 style="margin:0;">Live Player UPI QR Preview</h3>
             <p style="color:var(--text-secondary); font-size:0.84rem; margin:0;">
-              Fixed player QR for Arpit Sharma. Players enter their tournament’s entry fee after scanning.
+              Players see this QR and their tournament’s entry fee during registration.
             </p>
             <div class="qr-frame" id="settingsQrPreview"></div>
             <div class="mono" style="font-size:0.85rem; color:var(--cyan);" id="settingsQrLabel"></div>

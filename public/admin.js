@@ -6,6 +6,8 @@
     token: sessionStorage.getItem(STORAGE_KEY) || '',
     kpis: {},
     settings: {},
+    pendingUpiQrDataUrl: '',
+    resetUpiQr: false,
     tournaments: [],
     registrations: [],
     payouts: [],
@@ -709,8 +711,8 @@
     const form = document.getElementById('settingsForm');
     const s = state.settings;
     form.siteName.value = s.siteName || '';
-    form.upiId.value = 'arpitsharma2103-1@oksbi';
-    form.upiMerchantName.value = s.upiMerchantName || '';
+    form.upiId.value = s.upiId || 'arpitsharma2103-1@oksbi';
+    form.upiMerchantName.value = s.upiMerchantName || 'Arpit Sharma';
     form.supportWhatsapp.value = s.supportWhatsapp || '';
     form.supportWhatsapp2.value = s.supportWhatsapp2 || '';
     form.supportWhatsapp3.value = s.supportWhatsapp3 || '';
@@ -720,12 +722,16 @@
       : s.whatsappGroupUrl;
     form.announcement.value = s.announcement || '';
     form.newAdminPassword.value = '';
+    document.getElementById('settingsQrUpload').value = '';
+    state.pendingUpiQrDataUrl = '';
+    state.resetUpiQr = false;
     updateSettingsQrPreview();
   }
 
-  function updateSettingsQrPreview() {
-    document.getElementById('settingsQrPreview').innerHTML = '<img src="/upi-payment-qr.jpg" alt="UPI payment QR for Arpit Sharma" style="display:block;width:100%;max-width:220px;height:auto;" />';
-    document.getElementById('settingsQrLabel').textContent = 'arpitsharma2103-1@oksbi';
+  function updateSettingsQrPreview(src = '') {
+    const imageSrc = src || (state.resetUpiQr ? '/upi-payment-qr.jpg' : '') || state.pendingUpiQrDataUrl || state.settings.upiQrImageUrl || '/upi-payment-qr.jpg';
+    document.getElementById('settingsQrPreview').innerHTML = `<img src="${esc(imageSrc)}" alt="UPI payment QR preview" style="display:block;width:100%;max-width:220px;height:auto;" />`;
+    document.getElementById('settingsQrLabel').textContent = document.getElementById('settingsUpiInput').value.trim();
   }
 
   function openModal(title, html) {
@@ -791,6 +797,36 @@
 
     document.getElementById('settingsUpiInput').addEventListener('input', updateSettingsQrPreview);
     document.getElementById('settingsMerchantInput').addEventListener('input', updateSettingsQrPreview);
+    document.getElementById('settingsQrUpload').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+        showToast('Choose a PNG, JPG, or WEBP image.', 'error');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast('QR image must be under 2.5 MB.', 'error');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.pendingUpiQrDataUrl = reader.result;
+        state.resetUpiQr = false;
+        updateSettingsQrPreview(state.pendingUpiQrDataUrl);
+      };
+      reader.onerror = () => showToast('Could not read the QR image.', 'error');
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('resetQrBtn').addEventListener('click', () => {
+      state.pendingUpiQrDataUrl = '';
+      state.resetUpiQr = true;
+      document.getElementById('settingsQrUpload').value = '';
+      document.getElementById('settingsUpiInput').value = 'arpitsharma2103-1@oksbi';
+      document.getElementById('settingsMerchantInput').value = 'Arpit Sharma';
+      updateSettingsQrPreview('/upi-payment-qr.jpg');
+    });
 
     document.getElementById('settingsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -806,6 +842,8 @@
         whatsappGroupUrl: fd.get('whatsappGroupUrl'),
         announcement: fd.get('announcement')
       };
+      if (state.pendingUpiQrDataUrl) body.upiQrDataUrl = state.pendingUpiQrDataUrl;
+      if (state.resetUpiQr) body.resetUpiQr = true;
       const np = String(fd.get('newAdminPassword') || '');
       if (np) body.newAdminPassword = np;
       try {

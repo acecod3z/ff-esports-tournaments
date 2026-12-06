@@ -765,6 +765,14 @@ async function handleRequest(req, res) {
         db.settings.upiId = upi;
       }
       if (body.upiMerchantName !== undefined) db.settings.upiMerchantName = String(body.upiMerchantName).trim();
+      if (body.resetUpiQr) db.settings.upiQrImageUrl = '';
+      if (body.upiQrDataUrl !== undefined) {
+        try {
+          db.settings.upiQrImageUrl = saveScreenshotFromDataUrl(body.upiQrDataUrl, 'upi-qr');
+        } catch (err) {
+          return sendError(res, 400, err.message);
+        }
+      }
       for (const key of ['supportWhatsapp', 'supportWhatsapp2', 'supportWhatsapp3']) {
         if (body[key] === undefined) continue;
         const number = String(body[key]).trim();
