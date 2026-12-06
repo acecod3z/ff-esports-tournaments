@@ -6,6 +6,7 @@
     token: sessionStorage.getItem(STORAGE_KEY) || '',
     kpis: {},
     settings: {},
+    pendingTournamentQrDataUrl: '',
     pendingUpiQrDataUrl: '',
     resetUpiQr: false,
     tournaments: [],
@@ -402,6 +403,9 @@
   function openTournamentModal(tid = null) {
     const t = tid ? state.tournaments.find((item) => item.id === tid) : null;
     const pb = t?.prizeBreakdown || { first: 1500, second: 700, third: 300, mvp: 200 };
+    state.pendingTournamentQrDataUrl = '';
+    const globalQrImage = state.settings.upiQrImageUrl || '/upi-payment-qr.jpg';
+    const qrMode = t?.upiQrImageUrl ? 'custom' : 'default';
 
     openModal(t ? `Edit Tournament (${t.id})` : 'Create New Tournament', `
       <form id="tourneyForm" style="display:flex; flex-direction:column; gap:14px;">
@@ -435,6 +439,22 @@
           <div class="field">
             <label>Entry Fee (₹ INR, 0 for Free)</label>
             <input type="number" min="0" class="input mono" name="entryFee" value="${t ? t.entryFee : 50}" required />
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Payment QR for this Tournament</label>
+            <select class="select" name="upiQrMode" id="tourneyQrMode">
+              <option value="default" ${qrMode === 'default' ? 'selected' : ''}>Use site default QR</option>
+              <option value="custom" ${qrMode === 'custom' ? 'selected' : ''}>Use a different QR for this tournament</option>
+            </select>
+            <div id="tourneyCustomQrFields" style="display:${qrMode === 'custom' ? 'flex' : 'none'}; flex-direction:column; gap:8px; margin-top:8px;">
+              <label for="tourneyUpiId">UPI ID for this QR *</label>
+              <input type="text" class="input mono" name="tourneyUpiId" id="tourneyUpiId" value="${esc(t?.upiId || state.settings.upiId || '')}" placeholder="name@bank" pattern="[a-zA-Z0-9._\\-]+@[a-zA-Z0-9.\\-]+" />
+              <input type="file" class="input" id="tourneyQrUpload" accept="image/png,image/jpeg,image/webp" />
+              <small style="color:var(--text-muted);">Enter the UPI ID printed on the QR, then upload PNG, JPG, or WEBP up to 2.5 MB.</small>
+            </div>
+            <div class="qr-frame" style="margin-top:10px; max-width:220px;">
+              <img id="tourneyQrPreview" src="${esc(t?.upiQrImageUrl || globalQrImage)}" alt="Tournament payment QR preview" style="display:block;width:100%;height:auto;" />
+            </div>
           </div>
           <div class="field">
             <label>Total Prize Pool (₹ INR)</label>
@@ -477,6 +497,42 @@
       </form>
     `);
 
+    const qrModeSelect = document.getElementById('tourneyQrMode');
+    const qrPreview = document.getElementById('tourneyQrPreview');
+    const tournamentUpiId = document.getElementById('tourneyUpiId');
+    const updateTournamentQrPreview = () => {
+      const useCustom = qrModeSelect.value === 'custom';
+      document.getElementById('tourneyCustomQrFields').style.display = useCustom ? 'flex' : 'none';
+      tournamentUpiId.required = useCustom;
+      qrPreview.src = useCustom
+        ? (state.pendingTournamentQrDataUrl || t?.upiQrImageUrl || globalQrImage)
+        : globalQrImage;
+    };
+    qrModeSelect.addEventListener('change', updateTournamentQrPreview);
+    updateTournamentQrPreview();
+    document.getElementById('tourneyQrUpload').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+        showToast('Choose a PNG, JPG, or WEBP image.', 'error');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast('QR image must be under 2.5 MB.', 'error');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.pendingTournamentQrDataUrl = reader.result;
+        qrModeSelect.value = 'custom';
+        updateTournamentQrPreview();
+      };
+      reader.onerror = () => showToast('Could not read the QR image.', 'error');
+      reader.readAsDataURL(file);
+    });
+
     document.getElementById('tourneyForm').onsubmit = async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -499,6 +555,17 @@
         },
         rules: String(fd.get('rules') || '').split('\n').map((s) => s.trim()).filter(Boolean)
       };
+      if (fd.get('upiQrMode') === 'default') {
+        payload.useDefaultUpiQr = true;
+      } else if (state.pendingTournamentQrDataUrl) {
+        payload.upiQrDataUrl = state.pendingTournamentQrDataUrl;
+        payload.upiId = String(fd.get('tourneyUpiId') || '').trim();
+      } else if (!t?.upiQrImageUrl) {
+        showToast('Upload a QR image for this tournament or select the site default.', 'error');
+        return;
+      } else {
+        payload.upiId = String(fd.get('tourneyUpiId') || '').trim();
+      }
 
       try {
         if (t) {

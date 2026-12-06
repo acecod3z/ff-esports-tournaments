@@ -519,6 +519,18 @@ async function handleRequest(req, res) {
 
       const existingIds = new Set(db.tournaments.map((t) => t.id));
       const id = generateId('FF-2026', existingIds);
+      const tournamentUpiId = String(body.upiId || '').trim();
+      if (body.upiQrDataUrl && !/^[\w.\-]+@[\w.\-]+$/.test(tournamentUpiId)) {
+        return sendError(res, 400, 'Enter a valid UPI ID that matches this tournament QR.');
+      }
+      let upiQrImageUrl = '';
+      if (body.upiQrDataUrl) {
+        try {
+          upiQrImageUrl = saveScreenshotFromDataUrl(body.upiQrDataUrl, 'tourney-qr');
+        } catch (err) {
+          return sendError(res, 400, err.message);
+        }
+      }
 
       const newTournament = {
         id,
@@ -542,6 +554,8 @@ async function handleRequest(req, res) {
         roomId: String(body.roomId || '').trim(),
         roomPassword: String(body.roomPassword || '').trim(),
         roomReleased: Boolean(body.roomReleased),
+        upiQrImageUrl,
+        upiId: upiQrImageUrl ? tournamentUpiId : '',
         rules: Array.isArray(body.rules) && body.rules.length
           ? body.rules.map((r) => String(r).trim()).filter(Boolean)
           : ['Mobile only. No emulators or hacks.', 'Join custom room 15 minutes before start time.'],
@@ -563,6 +577,28 @@ async function handleRequest(req, res) {
       const db = readDb();
       const t = db.tournaments.find((item) => item.id === tid);
       if (!t) return sendError(res, 404, 'Tournament not found.');
+
+      if (body.useDefaultUpiQr) {
+        t.upiQrImageUrl = '';
+        t.upiId = '';
+      }
+      if (body.upiId !== undefined) {
+        const tournamentUpiId = String(body.upiId).trim();
+        if (!/^[\w.\-]+@[\w.\-]+$/.test(tournamentUpiId)) {
+          return sendError(res, 400, 'Enter a valid UPI ID that matches this tournament QR.');
+        }
+        t.upiId = tournamentUpiId;
+      }
+      if (body.upiQrDataUrl) {
+        if (!/^[\w.\-]+@[\w.\-]+$/.test(String(body.upiId || '').trim())) {
+          return sendError(res, 400, 'Enter a valid UPI ID that matches this tournament QR.');
+        }
+        try {
+          t.upiQrImageUrl = saveScreenshotFromDataUrl(body.upiQrDataUrl, 'tourney-qr');
+        } catch (err) {
+          return sendError(res, 400, err.message);
+        }
+      }
 
       const updatable = [
         'title', 'mode', 'map', 'perspective', 'startTime', 'status', 'bannerTag',

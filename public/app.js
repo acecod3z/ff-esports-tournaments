@@ -417,9 +417,9 @@
 
     if (step === 2) {
       const s = state.settings || {};
-      const upiId = s.upiId || 'arpitsharma2103-1@oksbi';
+      const upiId = t.upiId || s.upiId || 'arpitsharma2103-1@oksbi';
       const merchant = s.upiMerchantName || 'Arpit Sharma';
-      const qrImage = s.upiQrImageUrl || '/upi-payment-qr.jpg';
+      const qrImage = t.upiQrImageUrl || s.upiQrImageUrl || '/upi-payment-qr.jpg';
       const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(merchant)}&am=${encodeURIComponent(t.entryFee)}&cu=INR`;
 
       body.innerHTML = `
